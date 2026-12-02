@@ -14,6 +14,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LisAeroGest.Mobile", "LisAe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AirlineMock", "AirlineMock\AirlineMock.csproj", "{C48ED3F1-3F5F-4539-9F2F-ED3AC5CD3527}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LisAeroGest.Tests", "LisAeroGest.Tests\LisAeroGest.Tests.csproj", "{232D48EF-A108-40DA-616C-0F0E7A6AAED7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{C48ED3F1-3F5F-4539-9F2F-ED3AC5CD3527}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C48ED3F1-3F5F-4539-9F2F-ED3AC5CD3527}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C48ED3F1-3F5F-4539-9F2F-ED3AC5CD3527}.Release|Any CPU.Build.0 = Release|Any CPU
+		{232D48EF-A108-40DA-616C-0F0E7A6AAED7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{232D48EF-A108-40DA-616C-0F0E7A6AAED7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{232D48EF-A108-40DA-616C-0F0E7A6AAED7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{232D48EF-A108-40DA-616C-0F0E7A6AAED7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

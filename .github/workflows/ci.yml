@@ -1,37 +1,141 @@
 
+# Nome da pipeline apresentado no GitHub Actions.
 name: LisAeroGest CI
 
+# ================================================
+# TRIGGERS - EVENTOS QUE INICIAM A PIPELINE
+# ================================================
+
 on:
+
+  # Executa quando são enviados commits
+  # para uma destas branches.
   push:
     branches:
       - main
       - feature/flight-integration
       - experiment/ci-failure
+
+  # Executa nos eventos de Pull Request
+  # configurados por defeito, com destino à main.
   pull_request:
     branches:
       - main
 
+# ================================================
+# JOBS - TRABALHOS DA PIPELINE
+# ================================================
+
 jobs:
+
+  # Identificador do trabalho.
   test:
+
+    # Nome apresentado na interface do GitHub.
+    name: Build, Test and Docker
+
+    # Máquina virtual Linux disponibilizada
+    # pelo GitHub para executar a pipeline.
     runs-on: ubuntu-latest
 
+    # Lista de tarefas executadas sequencialmente.
     steps:
+
+      # ==========================================
+      # STEP 1 - OBTER O CODIGO-FONTE
+      # ==========================================
+
+      # Descarrega o codigo do repositorio
+      # para a maquina virtual.
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
+      # ==========================================
+      # STEP 2 - CONFIGURAR O SDK .NET
+      # ==========================================
+
+      # Disponibiliza o SDK .NET 8.
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
+      # ==========================================
+      # STEP 3 - RESTAURAR DEPENDENCIAS
+      # ==========================================
+
+      # Restaura os packages NuGet necessarios,
+      # incluindo xUnit, Moq e Testcontainers.
       - name: Restore Dependencies
         run: dotnet restore LisAeroGest.Tests/LisAeroGest.Tests.csproj
 
+      # ==========================================
+      # STEP 4 - COMPILAR O PROJETO
+      # ==========================================
+
+      # Compila em modo Release.
+      #
+      # --no-restore evita repetir o restauro
+      # realizado na etapa anterior.
       - name: Build
         run: dotnet build LisAeroGest.Tests/LisAeroGest.Tests.csproj -c Release --no-restore
 
-      - name: Run Unit Tests
-        run: dotnet test LisAeroGest.Tests/LisAeroGest.Tests.csproj -c Release --no-build
+      # ==========================================
+      # STEP 5 - VERIFICAR O DOCKER
+      # ==========================================
 
+      # Confirma que o Docker Engine esta acessivel.
+      #
+      # O Testcontainers precisa do Docker
+      # para criar o SQL Server temporario.
+      - name: Verify Docker
+        run: docker info
+
+      # ==========================================
+      # STEP 6 - EXECUTAR TODOS OS TESTES
+      # ==========================================
+
+      # Executa os testes unitarios e de integracao.
+      #
+      # --no-build evita compilar novamente.
+      #
+      # --logger gera um relatorio no formato TRX.
+      #
+      # --results-directory define a pasta
+      # onde sera guardado o relatorio.
+      - name: Run Unit and Integration Tests
+        run: dotnet test LisAeroGest.Tests/LisAeroGest.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      # ==========================================
+      # STEP 7 - GUARDAR OS RESULTADOS
+      # ==========================================
+
+      # Publica o relatorio dos testes no GitHub.
+      #
+      # always() permite tentar publicar o relatorio
+      # mesmo quando uma etapa anterior falha.
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+
+          # Nome do artefacto no GitHub.
+          name: lisaerogest-test-results
+
+          # Localizacao dos relatorios.
+          path: TestResults/*.trx
+
+          # Tempo de armazenamento do relatorio.
+          retention-days: 7
+
+          # Apresenta um aviso se nao existir relatorio.
+          if-no-files-found: warn
+
+      # ==========================================
+      # STEP 8 - CONSTRUIR A IMAGEM DOCKER
+      # ==========================================
+
+      # Esta etapa so avanca se as etapas
+      # anteriores tiverem sido bem-sucedidas.
       - name: Build Docker Image
         run: docker build -t lisaerogest:ci .
