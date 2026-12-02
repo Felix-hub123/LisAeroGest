@@ -38,6 +38,15 @@ jobs:
     # pelo GitHub para executar a pipeline.
     runs-on: ubuntu-latest
 
+        # Permissões concedidas ao GITHUB_TOKEN.
+    permissions:
+
+      # Permite ler o código-fonte do repositório.
+      contents: read
+
+      # Permite publicar imagens no GitHub Packages.
+      packages: write
+
     # Lista de tarefas executadas sequencialmente.
     steps:
 
