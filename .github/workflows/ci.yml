@@ -160,3 +160,25 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+
+      # ==========================================
+      # STEP 10 - PUBLICAR A IMAGEM NO GHCR
+      # ==========================================
+
+      # Atribui uma tag baseada no commit Git.
+      # Envia a imagem para o Container Registry.
+      - name: Publish Docker Image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-failure'
+        run: |
+          # Define o endereço da imagem.
+          IMAGE_NAME=ghcr.io/felix-hub123/lisaerogest
+
+          # Obtém o identificador completo do commit.
+          IMAGE_TAG=${{ github.sha }}
+
+          # Atribui uma nova referência à imagem.
+          docker tag lisaerogest:ci "$IMAGE_NAME:$IMAGE_TAG"
+
+          # Publica a imagem no Registry.
+          docker push "$IMAGE_NAME:$IMAGE_TAG"
