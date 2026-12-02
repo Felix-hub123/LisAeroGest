@@ -182,3 +182,24 @@ jobs:
 
           # Publica a imagem no Registry.
           docker push "$IMAGE_NAME:$IMAGE_TAG"
+
+                # Solicita automaticamente o deployment
+      # depois da publicacao bem-sucedida da imagem.
+      - name: Trigger Continuous Deployment
+
+        # Executa apenas em pushes na branch experimental
+        # e quando as etapas anteriores tiverem sucesso.
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-failure'
+
+        # Token com acesso restrito ao repositorio privado.
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_WORKFLOW_TOKEN }}
+
+        # Dispara o workflow de deployment,
+        # enviando o SHA do commit como tag da imagem.
+        run: |
+          echo "Requesting deployment for: $GITHUB_SHA"
+
+          gh workflow run deploy.yml --repo Felix-hub123/LisAeroGest-Deployment --ref main --raw-field image_tag="$GITHUB_SHA"
+
+          echo "Deployment requested successfully"
